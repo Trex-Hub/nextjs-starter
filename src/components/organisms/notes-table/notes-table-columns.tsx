@@ -4,7 +4,7 @@ import DeleteNoteButton from '@/components/molecules/delete-note-button';
 // TYPES
 import type { Note } from '@/types/note';
 
-export const notesTableFeatures = tableFeatures({});
+const notesTableFeatures = tableFeatures({});
 
 const helper = createColumnHelper<typeof notesTableFeatures, Note>();
 
@@ -26,3 +26,4 @@ const NotesTableColumns = helper.columns([
 ]);
 
 export default NotesTableColumns;
+export { notesTableFeatures };

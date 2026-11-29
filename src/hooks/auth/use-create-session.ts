@@ -2,17 +2,17 @@
 
 import { useMutation } from '@tanstack/react-query';
 // ACTIONS
-import { signIn } from '@/actions/auth.service';
+import { createSession } from '@/actions/auth.service';
 // LIB
 import unwrap from '@/lib/action-result';
 // TYPES
 import type { SignInFormValues } from '@/schema/sign-in';
 
-const useSignIn = () => {
+const useCreateSession = () => {
   return useMutation({
     mutationFn: async (values: SignInFormValues) =>
-      unwrap(await signIn(values)),
+      unwrap(await createSession(values)),
   });
 };
 
-export default useSignIn;
+export default useCreateSession;

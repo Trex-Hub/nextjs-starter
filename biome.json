@@ -7,7 +7,15 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!node_modules", "!.next", "!dist", "!build"]
+    "includes": [
+      "**",
+      "!.agents",
+      "!.claude",
+      "!node_modules",
+      "!.next",
+      "!dist",
+      "!build"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -57,7 +65,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/app/**", "src/components/**", "src/hooks/**"],
+      "includes": ["src/app/**", "src/components/**"],
       "linter": {
         "rules": {
           "style": {
@@ -67,6 +75,26 @@
                 "paths": {
                   "@/lib/db": "Read and write data in src/actions, then call it through a hook in src/hooks.",
                   "pg": "Read and write data in src/actions, then call it through a hook in src/hooks."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/hooks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@/lib/db": "Read and write data in src/actions, then call it through a hook in src/hooks.",
+                  "pg": "Read and write data in src/actions, then call it through a hook in src/hooks.",
+                  "sonner": "Hooks hold data logic only. Show toasts and navigate in the component or page that calls the hook, in its onSuccess/onError.",
+                  "next/navigation": "Hooks hold data logic only. Show toasts and navigate in the component or page that calls the hook, in its onSuccess/onError."
                 }
               }
             }

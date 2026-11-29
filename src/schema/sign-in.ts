@@ -5,6 +5,7 @@ const signInFormSchema = z.object({
   password: z.string().min(1, 'Password is required.'),
 });
 
-export type SignInFormValues = z.infer<typeof signInFormSchema>;
+type SignInFormValues = z.infer<typeof signInFormSchema>;
 
 export default signInFormSchema;
+export type { SignInFormValues };

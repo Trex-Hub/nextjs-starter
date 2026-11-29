@@ -2,17 +2,17 @@
 
 import { useMutation } from '@tanstack/react-query';
 // ACTIONS
-import { signUp } from '@/actions/auth.service';
+import { createUser } from '@/actions/auth.service';
 // LIB
 import unwrap from '@/lib/action-result';
 // TYPES
 import type { SignUpFormValues } from '@/schema/sign-up';
 
-const useSignUp = () => {
+const useCreateUser = () => {
   return useMutation({
     mutationFn: async (values: SignUpFormValues) =>
-      unwrap(await signUp(values)),
+      unwrap(await createUser(values)),
   });
 };
 
-export default useSignUp;
+export default useCreateUser;

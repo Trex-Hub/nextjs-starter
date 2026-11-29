@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: {
     template: '%s | Next.js Starter',
     default: 'Next.js Starter',
@@ -57,3 +57,4 @@ const RootLayout = ({ children }: LayoutProps<'/'>) => {
 };
 
 export default RootLayout;
+export { metadata };

@@ -21,7 +21,7 @@ const toErrorMessage = (error: unknown, fallback: string) => {
   return fallback;
 };
 
-export const signIn = async (
+const createSession = async (
   values: SignInFormValues
 ): Promise<ActionResult> => {
   const parsed = signInFormSchema.safeParse(values);
@@ -43,9 +43,7 @@ export const signIn = async (
   }
 };
 
-export const signUp = async (
-  values: SignUpFormValues
-): Promise<ActionResult> => {
+const createUser = async (values: SignUpFormValues): Promise<ActionResult> => {
   const parsed = signUpFormSchema.safeParse(values);
   if (!parsed.success) {
     return { success: false, error: 'Invalid sign up details' };
@@ -65,7 +63,7 @@ export const signUp = async (
   }
 };
 
-export const signOut = async (): Promise<ActionResult> => {
+const deleteSession = async (): Promise<ActionResult> => {
   try {
     await auth.api.signOut({ headers: await headers() });
     return { success: true, data: null };
@@ -76,3 +74,5 @@ export const signOut = async (): Promise<ActionResult> => {
     };
   }
 };
+
+export { createSession, createUser, deleteSession };

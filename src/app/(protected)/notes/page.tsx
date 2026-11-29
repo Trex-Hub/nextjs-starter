@@ -7,7 +7,7 @@ import NoteForm from '@/components/organisms/note-form/note-form';
 import NotesTable from '@/components/organisms/notes-table/notes-table';
 import NotesTableLoader from '@/components/organisms/notes-table/notes-table-loader';
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: 'Notes',
 };
 
@@ -28,3 +28,4 @@ const Notes = () => {
 };
 
 export default Notes;
+export { metadata };

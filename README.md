@@ -36,3 +36,6 @@ Open http://localhost:3000, sign up, and add a note.
 - **ESLint** runs only `@shadcn/lint`, which checks Tailwind classes against the theme and design system.
 - **`.mcp.json`** connects agents to the running dev server through `next-devtools-mcp`.
 - **Bundled docs:** Next.js ships version-matched docs in `node_modules/next/dist/docs/`. `AGENTS.md` points agents there.
+- **Agent skills** live in `.agents/skills/`, with symlinks in `.claude/skills/`. `skills-lock.json` pins each skill to a commit. The "Skills and docs" table in `AGENTS.md` tells agents which skill or docs to read for each library.
+  - Add one: `npx skills add <owner/repo> -s <skill> -a claude-code -a codex`
+  - Update all: `npx skills update -p`

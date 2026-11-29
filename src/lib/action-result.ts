@@ -1,4 +1,4 @@
-export type ActionResult<T = null> =
+type ActionResult<T = null> =
   | { success: true; data: T }
   | { success: false; error: string };
 
@@ -15,3 +15,4 @@ const unwrap = <T>(result: ActionResult<T>) => {
 };
 
 export default unwrap;
+export type { ActionResult };

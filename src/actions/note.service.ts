@@ -11,7 +11,7 @@ import type { ActionResult } from '@/lib/action-result';
 import type { NoteFormValues } from '@/schema/note';
 import type { Note } from '@/types/note';
 
-export const getNotes = async (): Promise<ActionResult<Note[]>> => {
+const getNotes = async (): Promise<ActionResult<Note[]>> => {
   const { user } = (await getSession()) ?? {};
   if (!user) {
     return { success: false, error: 'You must be signed in' };
@@ -32,7 +32,7 @@ export const getNotes = async (): Promise<ActionResult<Note[]>> => {
   }
 };
 
-export const createNote = async (
+const createNote = async (
   values: NoteFormValues
 ): Promise<ActionResult<Note>> => {
   const { user } = (await getSession()) ?? {};
@@ -63,7 +63,7 @@ export const createNote = async (
   }
 };
 
-export const deleteNote = async (id: string): Promise<ActionResult> => {
+const deleteNote = async (id: string): Promise<ActionResult> => {
   if (!id) {
     return { success: false, error: 'Note ID is required' };
   }
@@ -87,3 +87,5 @@ export const deleteNote = async (id: string): Promise<ActionResult> => {
     return { success: false, error: 'Failed to delete note' };
   }
 };
+
+export { getNotes, createNote, deleteNote };

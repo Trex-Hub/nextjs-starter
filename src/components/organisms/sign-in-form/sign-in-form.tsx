@@ -22,7 +22,7 @@ import {
 } from '@/components/atoms/field';
 import { Input } from '@/components/atoms/input';
 // HOOKS
-import useSignIn from '@/hooks/auth/use-sign-in';
+import useCreateSession from '@/hooks/auth/use-create-session';
 // SCHEMA
 import signInFormSchema, { type SignInFormValues } from '@/schema/sign-in';
 // CONSTANTS
@@ -32,7 +32,7 @@ import { toast } from 'sonner';
 
 const SignInForm = () => {
   const router = useRouter();
-  const { mutate: signIn, isPending } = useSignIn();
+  const { mutate: createSession, isPending } = useCreateSession();
   const { NOTES, SIGN_UP } = ROUTES;
 
   const form = useForm<SignInFormValues>({
@@ -44,7 +44,7 @@ const SignInForm = () => {
   });
 
   const onSubmit = (values: SignInFormValues) => {
-    signIn(values, {
+    createSession(values, {
       onSuccess: () => {
         router.push(NOTES);
       },

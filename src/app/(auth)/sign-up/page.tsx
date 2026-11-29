@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 // ORGANISMS
 import SignUpForm from '@/components/organisms/sign-up-form/sign-up-form';
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: 'Sign up',
 };
 
@@ -11,3 +11,4 @@ const SignUp = () => {
 };
 
 export default SignUp;
+export { metadata };

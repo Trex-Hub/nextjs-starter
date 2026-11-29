@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 // ATOMS
 import { Button } from '@/components/atoms/button';
 // HOOKS
-import useSignOut from '@/hooks/auth/use-sign-out';
+import useDeleteSession from '@/hooks/auth/use-delete-session';
 // CONSTANTS
 import { ROUTES } from '@/lib/constant';
 // TOAST
@@ -12,10 +12,10 @@ import { toast } from 'sonner';
 
 const SignOutButton = () => {
   const router = useRouter();
-  const { mutate: signOut, isPending } = useSignOut();
+  const { mutate: deleteSession, isPending } = useDeleteSession();
 
   const handleSignOut = () => {
-    signOut(undefined, {
+    deleteSession(undefined, {
       onSuccess: () => {
         router.push(ROUTES.SIGN_IN);
       },

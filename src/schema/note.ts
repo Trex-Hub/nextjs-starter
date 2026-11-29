@@ -5,6 +5,7 @@ const noteFormSchema = z.object({
   body: z.string().trim().max(500, 'Note must not exceed 500 characters.'),
 });
 
-export type NoteFormValues = z.infer<typeof noteFormSchema>;
+type NoteFormValues = z.infer<typeof noteFormSchema>;
 
 export default noteFormSchema;
+export type { NoteFormValues };

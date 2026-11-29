@@ -32,6 +32,16 @@ Every read and write takes the same path:
   2. Check the input: `if (!id) { return { success: false, error: 'Note ID is required' }; }`, or run `schema.safeParse(values)`.
   3. Do the work inside `try`. In `catch`, run `logger.error('Failed to create note:', error)` and return `{ success: false, error: 'Failed to create note' }`.
 - **Hooks** wrap one action each in TanStack Query: `mutationFn: async (values: NoteFormValues) => unwrap(await createNote(values))`. `unwrap` turns a failed result back into an `Error`, so `onError` receives the action's message.
+- **Hooks hold data logic only:** call the action, unwrap it, and invalidate or clear query keys. Every UI reaction belongs in the component or page that calls the hook. That covers toasts, `router.push`, `form.reset()` and local state. Biome blocks `sonner` and `next/navigation` imports in `src/hooks`.
+- **Hook names** follow what the hook does to the data. The action it wraps uses the same verb, so `useCreateNote` wraps `createNote`:
+
+  | The hook...       | File                     |
+  | ----------------- | ------------------------ |
+  | fetches data      | `use-get-<noun>.ts`      |
+  | adds data         | `use-create-<noun>.ts`   |
+  | changes data      | `use-update-<noun>.ts`   |
+  | removes data      | `use-delete-<noun>.ts`   |
+
 - **Query keys** come from `QUERY_KEYS` in `src/lib/constant.ts`. A mutation invalidates the keys it changes in `onSuccess`. Gate dependent queries with `enabled: !!id`.
 
 State has three homes:
@@ -42,21 +52,27 @@ State has three homes:
 
 ## Files and exports
 
-- **One default export per file:** the thing the file is named for. Write it as an arrow `const` and export it at the bottom:
+- **Declare first, export at the bottom.** Write every declaration without `export`, with components and functions as arrow `const`s. End the file with its exports in this order: the default, then one list of values, then one list of types:
 
-  ```tsx
-  const NotesTable = () => {
+  ```ts
+  const noteFormSchema = z.object({
     // ...
-  };
+  });
 
-  export default NotesTable;
+  type NoteFormValues = z.infer<typeof noteFormSchema>;
+
+  export default noteFormSchema;
+  export type { NoteFormValues };
   ```
 
-- **Named exports** sit beside the default for the file's own types and small companions, such as `export type NoteFormValues` or `export const notesTableFeatures`.
-- **Framework-shaped files** use the names the framework requires: `*.service.ts` exports named actions only, `proxy.ts` exports `proxy`, route handlers export `GET` and `POST`, and pages export `metadata`.
+- **The default export** is the thing the file is named for: a component, hook, schema or lib module.
+- **Collection files have no default.** `*.service.ts`, `src/lib/constant.ts` and `src/types/*.ts` hold several equal parts and end with a named list only, such as `export { getNotes, createNote, deleteNote };`.
+- **Build-time exports stay inline.** Next.js reads some exports while building and fails if they are in a list. Write these as `export const` where they are declared:
+  - `config` in `proxy.ts`
+  - route segment config such as `runtime` or `maxDuration`
 - **Names:**
   - Files are kebab-case (Biome enforces this), and a component is the PascalCase of its file name.
-  - Hooks are `use-<verb>-<noun>.ts` inside a domain folder, such as `hooks/notes/use-get-notes.ts`.
+  - Hooks live in a domain folder, such as `hooks/notes/use-get-notes.ts`, and are named as described under Data path.
 - **Import paths:** always use `@/`.
 
 ## Component layers
@@ -112,7 +128,7 @@ const { NOTES } = QUERY_KEYS;
 
 ## UI feedback
 
-- **Callbacks per call:** pass `onSuccess` and `onError` to `mutate` at the call site. `onError` destructures the message with a fallback:
+- **Callbacks per call:** the component that calls `mutate` passes its own `onSuccess` and `onError`. `onError` destructures the message with a fallback:
 
   ```ts
   createNote(values, {
@@ -179,25 +195,24 @@ Use `logger` from `@/lib/logger`; Biome blocks `console`. Actions call `logger.e
   3. `pnpm db:up` applies it and regenerates `db/schema.sql`. Commit that file.
 - **Better Auth tables:** after changing auth plugins or fields in `src/lib/auth.ts`, generate the SQL with `pnpm dlx auth@latest generate --output <file>` and move it into a new dbmate migration.
 
-## Library versions newer than your training data
+## Skills and docs
 
-- **TanStack Table v9:**
-  - Build tables with `useTable({ features, columns, data })` and `tableFeatures({...})`.
-  - Define columns with `createColumnHelper<typeof features, Row>()`, and render cells with `<table.FlexRender />`.
-  - The v8 APIs `useReactTable`, `getCoreRowModel` and `flexRender` no longer exist.
-  - Keep `data` and `columns` referentially stable.
-  - Guides are in `node_modules/@tanstack/react-table/skills/`.
-- **Zod 4:** top-level `z.email()` and `z.url()`; pass the message as a string argument.
-- **shadcn/ui v4 (Radix):**
-  - Forms use the `Field` atoms; there is no `Form` atom.
-  - `components.json` points `ui` at `@/components/atoms`.
-- **Better Auth:**
-  - On the server, call `auth.api.*` with `headers: await headers()`.
-  - Docs index: https://better-auth.com/llms.txt.
-- **Charts:** EvilCharts, a shadcn registry built on Recharts.
-  - Add a chart with `pnpm dlx shadcn@latest add @evilcharts/recharts-<chart>`.
-  - Docs index: https://evilcharts.com/llms.txt.
-- **nuqs:** `useQueryState('q', parseAsString.withDefault(''))`. The adapter is already in the root layout.
+Several of these libraries are newer than your training data. Before writing code with one, read its entry:
+
+| Library         | Read first                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| Next.js         | `node_modules/next/dist/docs/`. To check a running page, use the `next-dev-loop` skill.                        |
+| shadcn/ui       | the `shadcn` skill                                                                                             |
+| Better Auth     | the `better-auth-best-practices` and `email-and-password-best-practices` skills                                |
+| TanStack Table  | `node_modules/@tanstack/react-table/skills/`. These ship with the installed version; v9 differs from v8.        |
+| TanStack Query  | https://tanstack.com/llms.txt                                                                                  |
+| nuqs            | https://nuqs.dev/llms.txt                                                                                      |
+| Zod             | https://zod.dev/llms.txt                                                                                       |
+| zustand         | https://zustand.docs.pmnd.rs/llms.txt                                                                          |
+| react-hook-form | https://react-hook-form.com/llms.txt                                                                           |
+| EvilCharts      | https://evilcharts.com/skill.md                                                                                |
+
+Skill examples use their own code style. Keep the conventions in this file when you adapt them.
 
 ## Commits
 

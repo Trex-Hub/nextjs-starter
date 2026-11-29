@@ -6,6 +6,7 @@ const signUpFormSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 
-export type SignUpFormValues = z.infer<typeof signUpFormSchema>;
+type SignUpFormValues = z.infer<typeof signUpFormSchema>;
 
 export default signUpFormSchema;
+export type { SignUpFormValues };
