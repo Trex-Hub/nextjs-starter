@@ -71,7 +71,7 @@ State has three homes:
   - `config` in `proxy.ts`
   - route segment config such as `runtime` or `maxDuration`
 - **Names:**
-  - Files are kebab-case (Biome enforces this), and a component is the PascalCase of its file name. Pages and layouts are named after their route instead: `SignIn` and `SignInLayout` in `sign-in/`.
+  - Files are kebab-case (Biome enforces this), and a component is the PascalCase of its file name. Pages, layouts and other special files are named after their route instead: `SignIn` and `SignInLayout` in `sign-in/`, `RootError` and `RootNotFound` in `app/`.
   - Hooks live in a domain folder, such as `hooks/notes/use-get-notes.ts`, and are named as described under Data path.
 - **Import paths:** use `@/`, except that files in the same route folder import each other with `./`.
 
@@ -95,6 +95,10 @@ Build for the code that exists, not for reuse that might come later.
 
 - **A page that has server work stays a server component** and moves only its interactive parts into client files. Server work means things like a `<Suspense>` boundary or a `redirect()` after reading `searchParams`. `notes/page.tsx` is the example: it sets the layout and wraps `NotesTable` in `<Suspense>`.
 - **Parts used by one route live in that route folder**, next to `page.tsx`. `notes/` holds `note-form.tsx`, `notes-table.tsx`, `notes-table-columns.tsx`, `notes-table-loader.tsx` and the two buttons. Next.js only routes `page.tsx` and `route.ts`, so the other files are safe there.
+- **Error and not-found screens:** `src/app/error.tsx` and `src/app/not-found.tsx` cover the whole app.
+  - Call `notFound()` when a record doesn't exist. Add a route-level `error.tsx` or `not-found.tsx` only when that route needs a different screen.
+  - `error.tsx` is `'use client'`, takes `{ error, retry }`, and logs with `logger.error`. It doesn't catch errors from the `layout.tsx` in its own folder; put it in the parent folder for that.
+  - These screens only catch render errors. Query and mutation errors don't reach them; show those with a toast as described under UI feedback.
 - **Move a part to `src/components/` only when a second route needs it:**
   - `components/atoms`: shadcn/ui, generated. Add one with `pnpm dlx shadcn@latest add <name>` and keep the files as generated. Biome's linter and the strict `@shadcn/lint` rules skip this folder.
   - `components/molecules`: a few atoms doing one job, shared by several routes.
