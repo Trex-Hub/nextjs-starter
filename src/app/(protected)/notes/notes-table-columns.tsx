@@ -1,8 +1,8 @@
 import { createColumnHelper, tableFeatures } from '@tanstack/react-table';
-// MOLECULES
-import DeleteNoteButton from '@/components/molecules/delete-note-button';
 // TYPES
 import type { Note } from '@/types/note';
+// LOCAL
+import DeleteNoteButton from './delete-note-button';
 
 const notesTableFeatures = tableFeatures({});
 

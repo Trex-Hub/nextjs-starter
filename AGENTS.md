@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # How this codebase is written
 
-Match the code that is already here. The notes feature (`src/actions/note.service.ts` → `src/hooks/notes/` → `src/components/organisms/notes-table/`) is the reference implementation; copy its shape when adding a feature.
+Match the code that is already here. The notes feature (`src/actions/note.service.ts` → `src/hooks/notes/` → `src/app/(protected)/notes/`) is the reference implementation; copy its shape when adding a feature.
 
 ## Verify
 
@@ -71,23 +71,41 @@ State has three homes:
   - `config` in `proxy.ts`
   - route segment config such as `runtime` or `maxDuration`
 - **Names:**
-  - Files are kebab-case (Biome enforces this), and a component is the PascalCase of its file name.
+  - Files are kebab-case (Biome enforces this), and a component is the PascalCase of its file name. Pages and layouts are named after their route instead: `SignIn` and `SignInLayout` in `sign-in/`.
   - Hooks live in a domain folder, such as `hooks/notes/use-get-notes.ts`, and are named as described under Data path.
-- **Import paths:** always use `@/`.
+- **Import paths:** use `@/`, except that files in the same route folder import each other with `./`.
 
-## Component layers
+## Pages and components
 
-- **`components/atoms`:** shadcn/ui, generated. Add one with `pnpm dlx shadcn@latest add <name>` and keep the files as generated. Biome's linter and the strict `@shadcn/lint` rules skip this folder.
-- **`components/molecules`:** a few atoms doing one job, such as `sign-out-button.tsx`.
-- **`components/organisms/<name>/`:** a feature block. The folder holds the organism, its parts, and its skeleton loader (`notes-table.tsx`, `notes-table-columns.tsx`, `notes-table-loader.tsx`).
-- **`app/**/page.tsx`:** a server component. It sets `metadata` and composes organisms. `'use client'` goes on the organism, not the page.
+Build for the code that exists, not for reuse that might come later.
+
+- **A page is written in its own `page.tsx`.** Don't create a component whose only job is to be rendered by one page.
+- **A page that is entirely interactive** is a `'use client'` `page.tsx`. Its `metadata` goes in a `layout.tsx` beside it, because a client file can't export `metadata`:
+
+  ```tsx
+  const metadata: Metadata = {
+    title: 'Sign in',
+  };
+
+  const SignInLayout = ({ children }: { children: ReactNode }) => children;
+
+  export default SignInLayout;
+  export { metadata };
+  ```
+
+- **A page that has server work stays a server component** and moves only its interactive parts into client files. Server work means things like a `<Suspense>` boundary or a `redirect()` after reading `searchParams`. `notes/page.tsx` is the example: it sets the layout and wraps `NotesTable` in `<Suspense>`.
+- **Parts used by one route live in that route folder**, next to `page.tsx`. `notes/` holds `note-form.tsx`, `notes-table.tsx`, `notes-table-columns.tsx`, `notes-table-loader.tsx` and the two buttons. Next.js only routes `page.tsx` and `route.ts`, so the other files are safe there.
+- **Move a part to `src/components/` only when a second route needs it:**
+  - `components/atoms`: shadcn/ui, generated. Add one with `pnpm dlx shadcn@latest add <name>` and keep the files as generated. Biome's linter and the strict `@shadcn/lint` rules skip this folder.
+  - `components/molecules`: a few atoms doing one job, shared by several routes.
+  - `components/organisms/<name>/`: a shared feature block, with its parts and skeleton loader in the same folder.
 
 ## Imports
 
 Order imports in groups:
 
 1. Packages, with no header.
-2. Project imports, grouped under uppercase headers named after their folder, in this order: `// ATOMS`, `// MOLECULES`, `// ORGANISMS`, `// PROVIDERS`, `// HOOKS`, `// ACTIONS`, `// STORE`, `// LIB`, `// SCHEMA`, `// CONSTANTS` (for `@/lib/constant`), `// TYPES` (type-only imports), `// STYLES`.
+2. Project imports, grouped under uppercase headers named after their folder, in this order: `// ATOMS`, `// MOLECULES`, `// ORGANISMS`, `// PROVIDERS`, `// HOOKS`, `// ACTIONS`, `// STORE`, `// LIB`, `// SCHEMA`, `// CONSTANTS` (for `@/lib/constant`), `// TYPES` (type-only imports), `// STYLES`, then `// LOCAL` for `./` imports from the same route folder.
 3. `lucide-react` under `// ICONS`, then `sonner` under `// TOAST`.
 
 Biome's import sorting is off so these groups stay as written.

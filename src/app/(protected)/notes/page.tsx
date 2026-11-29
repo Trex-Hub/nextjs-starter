@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-// MOLECULES
-import SignOutButton from '@/components/molecules/sign-out-button';
-// ORGANISMS
-import NoteForm from '@/components/organisms/note-form/note-form';
-import NotesTable from '@/components/organisms/notes-table/notes-table';
-import NotesTableLoader from '@/components/organisms/notes-table/notes-table-loader';
+// LOCAL
+import NoteForm from './note-form';
+import NotesTable from './notes-table';
+import NotesTableLoader from './notes-table-loader';
+import SignOutButton from './sign-out-button';
 
 const metadata: Metadata = {
   title: 'Notes',
