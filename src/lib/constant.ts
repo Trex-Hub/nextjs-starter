@@ -9,6 +9,10 @@ const ROUTES = {
   NOTES: '/notes',
 } as const;
 
-const PUBLIC_ROUTES: string[] = [ROUTES.HOME, ROUTES.SIGN_IN, ROUTES.SIGN_UP];
+// Open to everyone.
+const PUBLIC_ROUTES: string[] = [ROUTES.HOME];
 
-export { QUERY_KEYS, ROUTES, PUBLIC_ROUTES };
+// Only for signed-out users. Every other route needs a session.
+const AUTH_ROUTES: string[] = [ROUTES.SIGN_IN, ROUTES.SIGN_UP];
+
+export { QUERY_KEYS, ROUTES, PUBLIC_ROUTES, AUTH_ROUTES };

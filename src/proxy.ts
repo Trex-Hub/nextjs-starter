@@ -1,20 +1,32 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { getSessionCookie } from 'better-auth/cookies';
+// LIB
+import auth from '@/lib/auth';
 // CONSTANTS
-import { PUBLIC_ROUTES, ROUTES } from '@/lib/constant';
+import { AUTH_ROUTES, PUBLIC_ROUTES, ROUTES } from '@/lib/constant';
 
 /**
- * Optimistic check: only looks for the session cookie. Server actions still
- * verify the session before touching data.
+ * Decides who can open a page. Server actions still check the session
+ * themselves before touching data.
  */
-const proxy = (request: NextRequest) => {
+const proxy = async (request: NextRequest) => {
   const { pathname } = request.nextUrl;
+  const { NOTES, SIGN_IN } = ROUTES;
 
-  if (PUBLIC_ROUTES.includes(pathname) || getSessionCookie(request)) {
+  if (PUBLIC_ROUTES.includes(pathname)) {
     return NextResponse.next();
   }
 
-  return NextResponse.redirect(new URL(ROUTES.SIGN_IN, request.url));
+  const session = await auth.api.getSession({ headers: request.headers });
+  const isAuthRoute = AUTH_ROUTES.includes(pathname);
+
+  if (isAuthRoute && session) {
+    return NextResponse.redirect(new URL(NOTES, request.url));
+  }
+  if (!isAuthRoute && !session) {
+    return NextResponse.redirect(new URL(SIGN_IN, request.url));
+  }
+
+  return NextResponse.next();
 };
 
 // Next.js reads `config` at build time, so it has to stay an inline `export const`.

@@ -26,7 +26,7 @@ Every read and write takes the same path:
 
 `src/actions/<domain>.service.ts` → `src/hooks/<domain>/use-<verb>-<noun>.ts` → component
 
-- **Actions** (`'use server'`) are the only code that touches the database, Better Auth's server API or external `fetch`. Biome blocks `@/lib/db` and `pg` imports in `src/app`, `src/components` and `src/hooks`.
+- **Actions** (`'use server'`) are the only code that touches the database, Better Auth's server API or external `fetch`. The one exception is `src/proxy.ts`, which reads the session to decide who can open a page. Biome blocks `@/lib/db` and `pg` imports in `src/app`, `src/components` and `src/hooks`.
 - **Actions return `ActionResult<T>`** from `@/lib/action-result` and never throw to the client, because Next.js replaces thrown messages with a generic one in production. Each action works in this order:
   1. Check the session: `const { user } = (await getSession()) ?? {};`
   2. Check the input: `if (!id) { return { success: false, error: 'Note ID is required' }; }`, or run `schema.safeParse(values)`.
@@ -197,9 +197,15 @@ Use `logger` from `@/lib/logger`; Biome blocks `console`. Actions call `logger.e
 
 ## Routing and auth
 
-- **The proxy** (`src/proxy.ts`) only checks that a session cookie exists. The real check is the `getSession()` call in every action.
+- **Page access is decided in `src/proxy.ts`**, which validates the session with `auth.api.getSession`. It covers every kind of route:
+  - `PUBLIC_ROUTES`: open to everyone.
+  - `AUTH_ROUTES`: signed-out users only. A signed-in user is redirected to `ROUTES.NOTES`.
+  - Every other route needs a session. A signed-out user is redirected to `ROUTES.SIGN_IN`.
+
+  A new page is protected by default. Add it to `PUBLIC_ROUTES` or `AUTH_ROUTES` only when it should be open. Don't check the session in layouts or pages to guard them: layouts don't re-render on navigation, and with Cache Components a session read outside `<Suspense>` fails the build.
+- **The proxy guards pages, not data.** Every action still checks the session with `getSession()` before touching data, because actions can be called without opening a page.
 - **Routes:**
-  - Every route is in `ROUTES` in `src/lib/constant.ts`; public ones are also in `PUBLIC_ROUTES`.
+  - Every route is in `ROUTES` in `src/lib/constant.ts`.
   - Use `ROUTES.X` for every `href` and `router.push`. `typedRoutes` checks them.
 - **Route groups** split the app into `(auth)` and `(protected)`.
 - **Parallel route slots (`@name`):**
