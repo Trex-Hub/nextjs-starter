@@ -35,12 +35,12 @@ Every read and write takes the same path:
 - **Hooks hold data logic only:** call the action, unwrap it, and invalidate or clear query keys. Every UI reaction belongs in the component or page that calls the hook. That covers toasts, `router.push`, `form.reset()` and local state. Biome blocks `sonner` and `next/navigation` imports in `src/hooks`.
 - **Hook names** follow what the hook does to the data. The action it wraps uses the same verb, so `useCreateNote` wraps `createNote`:
 
-  | The hook...       | File                     |
-  | ----------------- | ------------------------ |
-  | fetches data      | `use-get-<noun>.ts`      |
-  | adds data         | `use-create-<noun>.ts`   |
-  | changes data      | `use-update-<noun>.ts`   |
-  | removes data      | `use-delete-<noun>.ts`   |
+  | The hook...  | File                   |
+  | ------------ | ---------------------- |
+  | fetches data | `use-get-<noun>.ts`    |
+  | adds data    | `use-create-<noun>.ts` |
+  | changes data | `use-update-<noun>.ts` |
+  | removes data | `use-delete-<noun>.ts` |
 
 - **Query keys** come from `QUERY_KEYS` in `src/lib/constant.ts`. A mutation invalidates the keys it changes in `onSuccess`. Gate dependent queries with `enabled: !!id`.
 
@@ -235,18 +235,18 @@ Use `logger` from `@/lib/logger`; Biome blocks `console`. Actions call `logger.e
 
 Several of these libraries are newer than your training data. Before writing code with one, read its entry:
 
-| Library         | Read first                                                                                                     |
-| --------------- | -------------------------------------------------------------------------------------------------------------- |
-| Next.js         | `node_modules/next/dist/docs/`. To check a running page, use the `next-dev-loop` skill.                        |
-| shadcn/ui       | the `shadcn` skill                                                                                             |
-| Better Auth     | the `better-auth-best-practices` and `email-and-password-best-practices` skills                                |
-| TanStack Table  | `node_modules/@tanstack/react-table/skills/`. These ship with the installed version; v9 differs from v8.        |
-| TanStack Query  | https://tanstack.com/llms.txt                                                                                  |
-| nuqs            | https://nuqs.dev/llms.txt                                                                                      |
-| Zod             | https://zod.dev/llms.txt                                                                                       |
-| zustand         | https://zustand.docs.pmnd.rs/llms.txt                                                                          |
-| react-hook-form | https://react-hook-form.com/llms.txt                                                                           |
-| EvilCharts      | https://evilcharts.com/skill.md                                                                                |
+| Library         | Read first                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------------- |
+| Next.js         | `node_modules/next/dist/docs/`. To check a running page, use the `next-dev-loop` skill.                  |
+| shadcn/ui       | the `shadcn` skill                                                                                       |
+| Better Auth     | the `better-auth-best-practices` and `email-and-password-best-practices` skills                          |
+| TanStack Table  | `node_modules/@tanstack/react-table/skills/`. These ship with the installed version; v9 differs from v8. |
+| TanStack Query  | https://tanstack.com/llms.txt                                                                            |
+| nuqs            | https://nuqs.dev/llms.txt                                                                                |
+| Zod             | https://zod.dev/llms.txt                                                                                 |
+| zustand         | https://zustand.docs.pmnd.rs/llms.txt                                                                    |
+| react-hook-form | https://react-hook-form.com/llms.txt                                                                     |
+| EvilCharts      | https://evilcharts.com/skill.md                                                                          |
 
 Skill examples use their own code style. Keep the conventions in this file when you adapt them.
 

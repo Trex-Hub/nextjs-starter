@@ -19,16 +19,16 @@ Open http://localhost:3000, sign up, and add a note.
 
 ## Scripts
 
-| Script            | What it does                                              |
-| ----------------- | --------------------------------------------------------- |
-| `pnpm dev`        | Starts the dev server (Turbopack, MCP at `/_next/mcp`).   |
-| `pnpm lint`       | Runs Biome (formatting and lint), then `@shadcn/lint`.    |
-| `pnpm lint:fix`   | Applies Biome's safe fixes and ESLint's fixes.            |
-| `pnpm type-check` | Generates route types, then runs `tsc`.                   |
+| Script            | What it does                                               |
+| ----------------- | ---------------------------------------------------------- |
+| `pnpm dev`        | Starts the dev server (Turbopack, MCP at `/_next/mcp`).    |
+| `pnpm lint`       | Runs Biome (formatting and lint), then `@shadcn/lint`.     |
+| `pnpm lint:fix`   | Applies Biome's safe fixes and ESLint's fixes.             |
+| `pnpm type-check` | Generates route types, then runs `tsc`.                    |
 | `pnpm check`      | Runs lint, type-check and build. Run it before committing. |
-| `pnpm db:new`     | Creates a dbmate migration.                               |
-| `pnpm db:up`      | Applies migrations and updates `db/schema.sql`.           |
-| `pnpm db:down`    | Rolls back the last migration.                            |
+| `pnpm db:new`     | Creates a dbmate migration.                                |
+| `pnpm db:up`      | Applies migrations and updates `db/schema.sql`.            |
+| `pnpm db:down`    | Rolls back the last migration.                             |
 
 ## Tooling
 
