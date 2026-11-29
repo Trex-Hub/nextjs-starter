@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-// LOCAL
-import NoteForm from './note-form';
-import NotesTable from './notes-table';
-import NotesTableLoader from './notes-table-loader';
-import SignOutButton from './sign-out-button';
+// MOLECULES
+import SignOutButton from '@/components/molecules/auth/sign-out-button';
+// FORMS
+import NoteForm from '@/components/forms/notes/note-form';
+// TABLES
+import NotesTable from '@/components/tables/notes/notes-table';
+import NotesTableLoader from '@/components/tables/notes/notes-table-loader';
 
 const metadata: Metadata = {
   title: 'Notes',
@@ -12,7 +14,7 @@ const metadata: Metadata = {
 
 const Notes = () => {
   return (
-    <main className='mx-auto flex w-full max-w-3xl flex-col gap-8 p-6'>
+    <div className='mx-auto flex w-full max-w-3xl flex-col gap-8'>
       <div className='flex items-center justify-between'>
         <h1 className='text-2xl font-semibold tracking-tight'>Notes</h1>
         <SignOutButton />
@@ -22,7 +24,7 @@ const Notes = () => {
       <Suspense fallback={<NotesTableLoader />}>
         <NotesTable />
       </Suspense>
-    </main>
+    </div>
   );
 };
 

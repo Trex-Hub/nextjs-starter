@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # How this codebase is written
 
-Match the code that is already here. The notes feature (`src/actions/note.service.ts` → `src/hooks/notes/` → `src/app/(protected)/notes/`) is the reference implementation; copy its shape when adding a feature.
+Match the code that is already here. The notes feature (`src/actions/note.service.ts` → `src/hooks/notes/` → `src/components/*/notes/` → `src/app/(protected)/notes/page.tsx`) is the reference implementation; copy its shape when adding a feature.
 
 ## Verify
 
@@ -71,45 +71,44 @@ State has three homes:
   - `config` in `proxy.ts`
   - route segment config such as `runtime` or `maxDuration`
 - **Names:**
-  - Files are kebab-case (Biome enforces this), and a component is the PascalCase of its file name. Pages, layouts and other special files are named after their route instead: `SignIn` and `SignInLayout` in `sign-in/`, `RootError` and `RootNotFound` in `app/`.
+  - Files are kebab-case (Biome enforces this), and a component is the PascalCase of its file name. Pages, layouts and other special files are named after their route instead: `SignIn` in `sign-in/`, `ProtectedLayout` in `(protected)/`, `RootError` and `RootNotFound` in `app/`.
   - Hooks live in a domain folder, such as `hooks/notes/use-get-notes.ts`, and are named as described under Data path.
-- **Import paths:** use `@/`, except that files in the same route folder import each other with `./`.
+- **Import paths:** use `@/`, except that files in the same component folder import each other with `./`, such as `tables/notes/`.
 
 ## Pages and components
 
-Build for the code that exists, not for reuse that might come later.
+- **`src/app` holds only Next.js files:** `page`, `layout`, `loading`, `error`, `not-found`, `default` and `route`. Components never live in a route folder.
+- **A page is a server component.** It sets `metadata`, does the server work (a `<Suspense>` boundary, or a `redirect()` after reading `searchParams`) and composes components from `src/components`. `'use client'` goes on the component, not the page. `notes/page.tsx` is the example.
+- **`src/components` is grouped by kind, then by domain:**
 
-- **A page is written in its own `page.tsx`.** Don't create a component whose only job is to be rendered by one page.
-- **A page that is entirely interactive** is a `'use client'` `page.tsx`. Its `metadata` goes in a `layout.tsx` beside it, because a client file can't export `metadata`:
-
-  ```tsx
-  const metadata: Metadata = {
-    title: 'Sign in',
-  };
-
-  const SignInLayout = ({ children }: { children: ReactNode }) => children;
-
-  export default SignInLayout;
-  export { metadata };
+  ```txt
+  src/components/
+  ├── atoms/                 shadcn/ui, generated
+  ├── molecules/
+  │   ├── auth/sign-out-button.tsx
+  │   └── notes/delete-note-button.tsx
+  ├── forms/
+  │   ├── auth/sign-in-form.tsx, sign-up-form.tsx
+  │   └── notes/note-form.tsx
+  └── tables/
+      └── notes/notes-table.tsx, notes-table-columns.tsx, notes-table-loader.tsx
   ```
 
-- **A page that has server work stays a server component** and moves only its interactive parts into client files. Server work means things like a `<Suspense>` boundary or a `redirect()` after reading `searchParams`. `notes/page.tsx` is the example: it sets the layout and wraps `NotesTable` in `<Suspense>`.
-- **Parts used by one route live in that route folder**, next to `page.tsx`. `notes/` holds `note-form.tsx`, `notes-table.tsx`, `notes-table-columns.tsx`, `notes-table-loader.tsx` and the two buttons. Next.js only routes `page.tsx` and `route.ts`, so the other files are safe there.
+  - **Kind folders** are plural nouns that say what the component is. `molecules/` holds a few atoms doing one job, such as a button with its mutation. When a component fits no existing kind, add a folder for its kind, such as `charts/`, `dialogs/` or `emails/`.
+  - **Domain folders** sit inside a kind and use the same domain names as `src/hooks` and `src/actions`: `auth`, `notes`. Every component that belongs to a domain goes in one. Only generic components sit directly in the kind folder.
+  - **A component's parts and skeleton loader** sit beside it in its domain folder.
+  - **`atoms/`** is shadcn/ui, generated. Add one with `pnpm dlx shadcn@latest add <name>` and keep the files as generated. Biome's linter and the strict `@shadcn/lint` rules skip this folder.
 - **Error and not-found screens:** `src/app/error.tsx` and `src/app/not-found.tsx` cover the whole app.
   - Call `notFound()` when a record doesn't exist. Add a route-level `error.tsx` or `not-found.tsx` only when that route needs a different screen.
   - `error.tsx` is `'use client'`, takes `{ error, retry }`, and logs with `logger.error`. It doesn't catch errors from the `layout.tsx` in its own folder; put it in the parent folder for that.
   - These screens only catch render errors. Query and mutation errors don't reach them; show those with a toast as described under UI feedback.
-- **Move a part to `src/components/` only when a second route needs it:**
-  - `components/atoms`: shadcn/ui, generated. Add one with `pnpm dlx shadcn@latest add <name>` and keep the files as generated. Biome's linter and the strict `@shadcn/lint` rules skip this folder.
-  - `components/molecules`: a few atoms doing one job, shared by several routes.
-  - `components/organisms/<name>/`: a shared feature block, with its parts and skeleton loader in the same folder.
 
 ## Imports
 
 Order imports in groups:
 
 1. Packages, with no header.
-2. Project imports, grouped under uppercase headers named after their folder, in this order: `// ATOMS`, `// MOLECULES`, `// ORGANISMS`, `// PROVIDERS`, `// HOOKS`, `// ACTIONS`, `// STORE`, `// LIB`, `// SCHEMA`, `// CONSTANTS` (for `@/lib/constant`), `// TYPES` (type-only imports), `// STYLES`, then `// LOCAL` for `./` imports from the same route folder.
+2. Project imports, grouped under uppercase headers named after their folder, in this order: `// ATOMS`, `// MOLECULES`, then one header per component kind (`// FORMS`, `// TABLES`, …), `// PROVIDERS`, `// HOOKS`, `// ACTIONS`, `// STORE`, `// LIB`, `// SCHEMA`, `// CONSTANTS` (for `@/lib/constant`), `// TYPES` (type-only imports), `// STYLES`. A `./` import goes under the header of its folder, such as `// TABLES` inside `tables/notes/`.
 3. `lucide-react` under `// ICONS`, then `sonner` under `// TOAST`.
 
 Biome's import sorting is off so these groups stay as written.

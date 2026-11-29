@@ -13,13 +13,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/atoms/table';
+// TABLES
+import NotesTableColumns, { notesTableFeatures } from './notes-table-columns';
+import NotesTableLoader from './notes-table-loader';
 // HOOKS
 import useGetNotes from '@/hooks/notes/use-get-notes';
 // TYPES
 import type { Note } from '@/types/note';
-// LOCAL
-import NotesTableColumns, { notesTableFeatures } from './notes-table-columns';
-import NotesTableLoader from './notes-table-loader';
 
 // Stable fallback: a new [] on every render would rebuild the table's rows.
 const EMPTY_NOTES: Note[] = [];
