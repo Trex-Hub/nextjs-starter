@@ -16,10 +16,12 @@
     "components": "@/components",
     "utils": "@/lib/utils",
     "ui": "@/components/atoms",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "lib": "@/components/atoms/lib",
+    "hooks": "@/components/atoms/hooks"
   },
   "menuColor": "default",
   "menuAccent": "subtle",
-  "registries": {}
+  "registries": {
+    "@evilcharts": "https://evilcharts.com/r/{name}.json"
+  }
 }

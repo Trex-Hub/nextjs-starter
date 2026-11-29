@@ -83,7 +83,8 @@ State has three homes:
 
   ```txt
   src/components/
-  ├── atoms/                 shadcn/ui, generated
+  ├── atoms/                 shadcn/ui, every component, generated
+  ├── evilcharts/            EvilCharts, every Recharts chart, generated
   ├── molecules/
   │   ├── auth/sign-out-button.tsx
   │   └── notes/delete-note-button.tsx
@@ -97,7 +98,15 @@ State has three homes:
   - **Kind folders** are plural nouns that say what the component is. `molecules/` holds a few atoms doing one job, such as a button with its mutation. When a component fits no existing kind, add a folder for its kind, such as `charts/`, `dialogs/` or `emails/`.
   - **Domain folders** sit inside a kind and use the same domain names as `src/hooks` and `src/actions`: `auth`, `notes`. Every component that belongs to a domain goes in one. Only generic components sit directly in the kind folder.
   - **A component's parts and skeleton loader** sit beside it in its domain folder.
-  - **`atoms/`** is shadcn/ui, generated. Add one with `pnpm dlx shadcn@latest add <name>` and keep the files as generated. Biome's linter and the strict `@shadcn/lint` rules skip this folder.
+  - **`atoms/`** holds every shadcn/ui component, already installed. Look here before building any UI piece, and use the atom instead of writing your own.
+    - Keep the files as generated. Update one with `pnpm dlx shadcn@latest add <name> -o`.
+    - Their helper hooks and libs live in `atoms/hooks/` and `atoms/lib/` (set in `components.json`), so `src/hooks` and `src/lib` hold only this project's code.
+    - `TooltipProvider` already wraps the app in `src/app/layout.tsx`.
+  - **`evilcharts/`** holds every EvilCharts chart for Recharts, already installed: `charts/recharts-<type>-chart.tsx` for area, bar, line, composed, pie, radial, radar, sankey and heatmap, and their shared parts in `ui/`.
+    - Keep the files as generated. Build a feature's chart in `charts/<domain>/` on top of them.
+    - Use only these Recharts charts. Don't add the ECharts versions, which would be a second chart library.
+    - **Render a chart inside `<Suspense>`.** The charts call `Math.random()` while rendering, and with Cache Components that fails the build (`blocking-prerender-random-client`). shadcn's `SidebarMenuSkeleton` does the same.
+  - Biome's linter and `@shadcn/lint` skip `atoms/` and `evilcharts/`, because they are the design system and style themselves.
 - **Error and not-found screens:** `src/app/error.tsx` and `src/app/not-found.tsx` cover the whole app.
   - Call `notFound()` when a record doesn't exist. Add a route-level `error.tsx` or `not-found.tsx` only when that route needs a different screen.
   - `error.tsx` is `'use client'`, takes `{ error, retry }`, and logs with `logger.error`. It doesn't catch errors from the `layout.tsx` in its own folder; put it in the parent folder for that.

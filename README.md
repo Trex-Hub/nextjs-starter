@@ -1,6 +1,6 @@
 # nextjs-starter
 
-A Next.js 16 starter for AI-agent-first development. It includes Better Auth, Postgres (dbmate), TanStack Query and Table, nuqs, zustand, zod, and shadcn/ui.
+A Next.js 16 starter for AI-agent-first development. It includes Better Auth, Postgres (dbmate), TanStack Query and Table, nuqs, zustand, zod, every shadcn/ui component and every EvilCharts chart for Recharts.
 
 The notes feature is the reference implementation. Rules for coding agents are in [AGENTS.md](AGENTS.md); `CLAUDE.md` points to the same file.
 

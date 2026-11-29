@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 // ATOMS
 import { Toaster } from '@/components/atoms/sonner';
+import { TooltipProvider } from '@/components/atoms/tooltip';
 // PROVIDERS
 import QueryProvider from '@/providers/query-provider';
 import ThemeProvider from '@/providers/theme-provider';
@@ -47,7 +48,9 @@ const RootLayout = ({ children }: LayoutProps<'/'>) => {
           enableSystem
           disableTransitionOnChange>
           <NuqsAdapter>
-            <QueryProvider>{children}</QueryProvider>
+            <QueryProvider>
+              <TooltipProvider>{children}</TooltipProvider>
+            </QueryProvider>
           </NuqsAdapter>
           <Toaster />
         </ThemeProvider>

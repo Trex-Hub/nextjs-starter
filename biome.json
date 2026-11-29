@@ -42,7 +42,11 @@
   },
   "linter": {
     "enabled": true,
-    "includes": ["**", "!src/components/atoms/**"],
+    "includes": [
+      "**",
+      "!src/components/atoms/**",
+      "!src/components/evilcharts/**"
+    ],
     "rules": {
       "recommended": true,
       "suspicious": {
